@@ -1,0 +1,29 @@
+// built-in tests: run with  onyx test examples/06_tests.onyx
+struct Account { owner, balance = 0 }
+
+impl Account {
+  fn deposit(self, amount)
+    requires amount > 0
+  {
+    self.balance += amount
+  }
+  fn withdraw(self, amount) {
+    if amount > self.balance { return Err("not enough money") }
+    self.balance -= amount
+    Ok(self.balance)
+  }
+}
+
+test "deposit adds money" {
+  var a = Account(owner: "Ada")
+  a.deposit(50)
+  assert_eq(a.balance, 50)
+}
+test "withdraw too much fails" {
+  var a = Account(owner: "Ada", balance: 10)
+  assert_eq(a.withdraw(99), Err("not enough money"))
+}
+test "withdraw works" {
+  var a = Account(owner: "Ada", balance: 10)
+  assert_eq(a.withdraw(4), Ok(6))
+}

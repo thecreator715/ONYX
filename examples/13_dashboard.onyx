@@ -1,0 +1,46 @@
+// LIVE DASHBOARD: cards, charts, gauges and a clock, all animated.
+canvas.size(980, 600)
+random.seed(11)
+
+animate(|t| {
+  ui.backdrop("#38bdf8")
+  ui.text("Overview", 40, 46, 26, "#e6edf3")
+  ui.text("{time.weekday()}, {time.month_name()} {time.day()}", 40, 76, 14, "#8b949e")
+  ui.text(time.clock(), 940, 56, 30, "#e6edf3", "right")
+
+  // revenue line chart
+  ui.card(30, 110, 590, 250)
+  ui.text("Revenue", 56, 142, 16, "#e6edf3")
+  ui.badge("LIVE", 540, 130, "#34d399")
+  let rev = [50.0 + 28.0 * math.sin(t * 0.7 + i * 0.55) + i * 3.0 for i in 0..14]
+  ui.line_chart(56, 170, 540, 150, rev, "#38bdf8")
+
+  // gauges
+  ui.card(650, 110, 300, 250)
+  ui.text("System", 676, 142, 16, "#e6edf3")
+  let cpu = 0.5 + 0.35 * math.sin(t * 0.9)
+  let mem = 0.62 + 0.1 * math.sin(t * 0.4)
+  ui.ring(722, 250, 50, 11, cpu, "#f472b6")
+  ui.text("{(cpu * 100).round().to_int()}%", 722, 250, 20, "#e6edf3", "center")
+  ui.text("CPU", 722, 326, 13, "#8b949e", "center")
+  ui.ring(878, 250, 50, 11, mem, "#fbbf24")
+  ui.text("{(mem * 100).round().to_int()}%", 878, 250, 20, "#e6edf3", "center")
+  ui.text("MEM", 878, 326, 13, "#8b949e", "center")
+
+  // orders per day
+  ui.card(30, 390, 380, 180)
+  ui.text("Orders this week", 56, 422, 16, "#e6edf3")
+  let days = [40.0 + 30.0 * math.abs(math.sin(t * 0.5 + i * 0.9)) for i in 0..7]
+  ui.bars(56, 446, 330, 98, days, "#a78bfa")
+
+  // goals
+  ui.card(440, 390, 510, 180)
+  ui.text("Goals", 466, 422, 16, "#e6edf3")
+  let goals = [("Launch", 0.82, "#34d399"), ("Signups", 0.55 + 0.05 * math.sin(t), "#38bdf8"), ("Support", 0.37, "#f472b6")]
+  for (i, g) in goals.enumerate() {
+    let y = 458 + i * 38
+    ui.text(g.0, 466, y, 14, "#8b949e")
+    ui.progress(560, y - 5, 340, 10, g.1, g.2)
+    ui.text("{(g.1 * 100).round().to_int()}%", 924, y, 13, "#e6edf3", "right")
+  }
+})

@@ -1,0 +1,50 @@
+// the advanced side: traits, closures, recursion, destructuring, contracts
+enum Expr { Num(n), Add(a, b), Mul(a, b), Neg(a) }
+
+fn eval_expr(e) = match e {
+  Num(n) => n,
+  Add(a, b) => eval_expr(a) + eval_expr(b),
+  Mul(a, b) => eval_expr(a) * eval_expr(b),
+  Neg(a) => -eval_expr(a),
+}
+say eval_expr(Add(Num(2), Mul(Num(3), Neg(Num(4)))))      // -10
+
+fn memo(f) {
+  var cache = {}
+  |n| {
+    if let Some(v) = cache.get(n) { return v }
+    let r = f(n)
+    cache.insert(n, r)
+    r
+  }
+}
+fn fib(n) = if n < 2 { n } else { fib(n - 1) + fib(n - 2) }
+say (0..15).to_list().map(fib)
+
+let [first, second, ..rest] = [1, 2, 3, 4, 5]
+say first, second, rest
+
+fn compose(f, g) = |x| g(f(x))
+let inc_then_double = compose(|x| x + 1, |x| x * 2)
+say inc_then_double(5)
+
+fn binary_search(xs, target)
+  requires xs == xs.sorted()
+{
+  var lo = 0
+  var hi = xs.len() - 1
+  while lo <= hi {
+    let mid = (lo + hi).div(2)
+    match xs[mid] {
+      v if v == target => return Some(mid),
+      v if v < target => lo = mid + 1,
+      _ => hi = mid - 1,
+    }
+  }
+  None
+}
+say binary_search([1, 3, 5, 7, 9, 11], 7)
+say binary_search([1, 3, 5], 4)
+
+defer say "cleanup runs last"
+say "done"

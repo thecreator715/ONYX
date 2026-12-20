@@ -1,0 +1,18 @@
+// code generation: ONYX writes files for you with emit(name, text)
+struct Page { title, body }
+let pages = [
+  Page("home", "Welcome to ONYX"),
+  Page("about", "Simple to write. Powerful when you need it."),
+]
+
+let nav = pages |> map(|p| "<a href='{p.title}.html'>{p.title.title()}</a>") |> join(" | ")
+
+for p in pages {
+  emit("{p.title}.html", '<!doctype html>
+<title>{p.title}</title>
+<style>body { font: 18px system-ui; max-width: 40em; margin: 3em auto }</style>
+<nav>' + nav + '</nav>
+<h1>' + p.title.title() + '</h1><p>' + p.body + '</p>')
+}
+emit("pages.json", json.encode(pages, true))
+say "generated {pages.len()} pages"

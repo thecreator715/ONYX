@@ -1,0 +1,16 @@
+canvas.size(640, 640)
+canvas.background("#0a0612")
+canvas.translate(320, 320)
+canvas.no_fill()
+canvas.line_width(1.2)
+for ring in 1..=14 {
+  let petals = 6 + ring
+  for k in 0..petals {
+    canvas.push()
+    canvas.rotate(k * math.tau / petals + ring * 0.07)
+    canvas.stroke(canvas.hsl(260 + ring * 6, 80, 55))
+    canvas.alpha(0.75)
+    canvas.ellipse(ring * 11, 0, ring * 5, ring * 1.6)
+    canvas.pop()
+  }
+}

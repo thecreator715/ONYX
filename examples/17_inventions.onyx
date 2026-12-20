@@ -1,0 +1,19 @@
+// Things most languages make you install a library for — all built in.
+let temp = signal(20)
+temp.on(|v| say "temperature is now {v}°C")
+temp.set(25)
+
+say unit(26.2, "mi").to("km").to_str()
+say dec.add("0.1", "0.2")                       // exact decimals
+say ratio(1, 3).add(ratio(1, 6)).to_str()       // exact fractions
+say big_factorial(30).to_str()
+
+let people = [{"name": "Ann", "age": 31}, {"name": "Bob", "age": 17}, {"name": "Cy", "age": 45}]
+say query(people).where(|p| p["age"] >= 18).order_desc(|p| p["age"]).select(|p| p["name"]).to_list()
+
+let door = fsm("closed", {"closed": {"open": "opened"}, "opened": {"close": "closed"}})
+say door.send("open"), door.can("open")
+
+say calc("2 + 3 * (4 - 1)^2")
+say text.summarize("ONYX is easy. ONYX is fast. Cats are nice. ONYX has a REPL.", 2)
+say table([("sha256", crypto.sha256("onyx").truncate(16)), ("morse", cipher.morse("onyx"))], ("what", "result"))

@@ -1,0 +1,65 @@
+// SKETCHPAD: draw with the mouse. Pick a color, change the brush size, undo or clear.
+canvas.size(900, 640)
+
+struct Stroke { color, size, pts }
+var strokes = []
+var drawing = false
+var color = "#38bdf8"
+var size = 8.0
+
+let palette = ["#f8fafc", "#38bdf8", "#34d399", "#fbbf24", "#fb7185", "#a78bfa"]
+
+animate(|t| {
+  ui.backdrop(color)
+
+  // paper
+  ui.card(20, 90, 860, 530, 20)
+
+  // toolbar
+  ui.text("SKETCHPAD", 24, 46, 20, "#e6edf3")
+  for (i, c) in palette.enumerate() {
+    let x = 210 + i * 44
+    canvas.push()
+    canvas.no_stroke()
+    canvas.fill(c)
+    if c == color { canvas.glow(c, 14) }
+    canvas.circle(x, 46, if c == color { 15 } else { 12 })
+    canvas.pop()
+    if ui.clicked(x - 16, 30, 32, 32) { color = c }
+  }
+  ui.text("brush", 500, 46, 13, "#8b949e")
+  size = ui.slider(size, 548, 46, 140, 2, 30, color)
+  if ui.ghost_button("Undo", 730, 24, 70, 44) and strokes.len() > 0 { strokes.pop() }
+  if ui.ghost_button("Clear", 810, 24, 70, 44) { strokes = [] }
+
+  // drawing: start a new stroke on press, extend it while the mouse is down
+  let on_paper = mouse.x() > 30 and mouse.x() < 870 and mouse.y() > 100 and mouse.y() < 610
+  if mouse.down() and on_paper {
+    if not drawing {
+      strokes.push(Stroke(color, size, []))
+      drawing = true
+    }
+    strokes[strokes.len() - 1].pts.push((mouse.x(), mouse.y()))
+  } else if not mouse.down() {
+    drawing = false
+  }
+
+  canvas.push()
+  canvas.clip_round(20, 90, 860, 530, 20)
+  for s in strokes {
+    canvas.no_fill()
+    canvas.stroke(s.color)
+    canvas.line_width(s.size)
+    canvas.line_cap("round")
+    canvas.line_join("round")
+    canvas.glow(s.color, 10)
+    if s.pts.len() == 1 {
+      canvas.no_stroke()
+      canvas.fill(s.color)
+      canvas.circle(s.pts[0].0, s.pts[0].1, s.size / 2)
+    } else {
+      canvas.polyline(s.pts)
+    }
+  }
+  canvas.pop()
+})

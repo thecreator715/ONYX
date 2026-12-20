@@ -1,0 +1,122 @@
+// SNAKE: arrow keys or WASD. Keeps your best score between runs.
+canvas.size(480, 580)
+
+struct P { x, y }
+let cols = 20
+let rows = 20
+let cell = 22
+let ox = 20
+let top = 100
+
+var snake = [P(10, 10), P(9, 10), P(8, 10)]
+var dx = 1
+var dy = 0
+var qx = 1
+var qy = 0
+var food = P(15, 10)
+var score = 0
+var best = store.get("snake_best") ?? 0
+var alive = true
+var acc = 0.0
+var last_ms = time.ms()
+
+fn restart() {
+  snake = [P(10, 10), P(9, 10), P(8, 10)]
+  dx = 1
+  dy = 0
+  qx = 1
+  qy = 0
+  score = 0
+  alive = true
+  food = P(random.int(0, cols - 1), random.int(0, rows - 1))
+}
+
+fn on_snake(x, y) {
+  var hit = false
+  for s in snake { if s.x == x and s.y == y { hit = true } }
+  hit
+}
+
+fn step() {
+  dx = qx
+  dy = qy
+  let nx = snake[0].x + dx
+  let ny = snake[0].y + dy
+  if nx < 0 or ny < 0 or nx >= cols or ny >= rows or on_snake(nx, ny) {
+    alive = false
+    sound.beep(140, 0.4, 0.3)
+    if score > best {
+      best = score
+      store.set("snake_best", best)
+    }
+    return
+  }
+  snake.insert(0, P(nx, ny))
+  if nx == food.x and ny == food.y {
+    score += 1
+    sound.beep(660 + score * 12, 0.08, 0.2)
+    food = P(random.int(0, cols - 1), random.int(0, rows - 1))
+    while on_snake(food.x, food.y) { food = P(random.int(0, cols - 1), random.int(0, rows - 1)) }
+  } else {
+    snake.pop()
+  }
+}
+
+animate(|t| {
+  let now = time.ms()
+  acc += (now - last_ms) / 1000.0
+  last_ms = now
+
+  // keys (you can't turn straight back on yourself)
+  if (key.down("left") or key.down("a")) and dx == 0 { qx = -1; qy = 0 }
+  if (key.down("right") or key.down("d")) and dx == 0 { qx = 1; qy = 0 }
+  if (key.down("up") or key.down("w")) and dy == 0 { qx = 0; qy = -1 }
+  if (key.down("down") or key.down("s")) and dy == 0 { qx = 0; qy = 1 }
+
+  let speed = math.max(0.06, 0.13 - score * 0.003)
+  while alive and acc >= speed {
+    acc -= speed
+    step()
+  }
+  if not alive and (key.pressed("space") or key.pressed("enter")) { restart() }
+
+  // draw
+  ui.backdrop("#34d399")
+  ui.text("SNAKE", 24, 44, 22, "#e6edf3")
+  ui.text("score {score}", 456, 36, 15, "#e6edf3", "right")
+  ui.text("best {best}", 456, 58, 13, "#8b949e", "right")
+  ui.card(ox - 10, top - 10, 460, 460, 18)
+  // faint grid dots
+  canvas.no_stroke()
+  canvas.fill("rgba(255,255,255,0.05)")
+  for gy in 0..rows { for gx in 0..cols { canvas.circle(ox + gx * cell + cell / 2, top + gy * cell + cell / 2, 1.5) } }
+
+  // food pulses
+  canvas.push()
+  canvas.glow("#fb7185", 18)
+  canvas.fill("#fb7185")
+  canvas.no_stroke()
+  canvas.circle(ox + food.x * cell + cell / 2, top + food.y * cell + cell / 2, 7 + math.sin(t * 6) * 1.5)
+  canvas.pop()
+
+  // snake: head glows, body fades toward the tail
+  canvas.no_stroke()
+  for (i, s) in snake.enumerate() {
+    let k = 1.0 - i / (snake.len() + 4.0)
+    canvas.push()
+    if i == 0 { canvas.glow("#34d399", 16) }
+    canvas.fill(canvas.hsl(160, 70, 30 + 30 * k))
+    canvas.round_rect(ox + s.x * cell + 1, top + s.y * cell + 1, cell - 2, cell - 2, 7)
+    canvas.pop()
+  }
+
+  if not alive {
+    canvas.alpha(0.7)
+    canvas.fill("#000")
+    canvas.round_rect(ox - 10, top - 10, 460, 460, 18)
+    canvas.alpha(1)
+    ui.text("Game over", 240, 300, 40, "#e6edf3", "center")
+    ui.text("score {score}", 240, 346, 18, "#8b949e", "center")
+    if ui.button("Play again", 170, 376, 140, 50) { restart() }
+  }
+})

@@ -1,0 +1,29 @@
+// Option / Result — no exceptions, no null
+fn parse_age(text) {
+  let n = text.to_int()?            // ? returns early on error
+  if n < 0 { return Err("age can't be negative") }
+  Ok(n)
+}
+
+for t in ["30", "abc", "-4"] {
+  match parse_age(t) {
+    Ok(n) => say "{t} -> age {n}",
+    Err(msg) => say "{t} -> problem: {msg}",
+  }
+}
+
+say "oops".to_int() ?? 0                 // ?? gives a default
+let ages = {"ann": 31, "bob": 27}
+say ages.get("ann") ?? "unknown"
+say ages.get("zed") ?? "unknown"
+
+if let Some(first) = [10, 20].first() { say "first is {first}" }
+
+// contracts: promises your code must keep (checked while running)
+fn safe_div(a, b)
+  requires b != 0
+  ensures result * b == a
+{
+  a / b
+}
+say safe_div(10, 4)

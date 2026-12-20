@@ -1,0 +1,64 @@
+// FOCUS TIMER: a real app. Buttons, presets, a glowing progress ring, a beep when done.
+canvas.size(520, 660)
+
+var total = 300.0            // seconds in the current preset
+var left = 300.0
+var running = false
+var finished = false
+var last_ms = time.ms()
+
+fn mmss(s) {
+  let n = math.ceil(s).to_int()
+  "{n.div(60):02}:{n % 60:02}"
+}
+
+fn preset(mins) {
+  total = mins * 60.0
+  left = total
+  running = false
+  finished = false
+}
+
+animate(|t| {
+  // time moves by real clock time, so pausing and resuming stays accurate
+  let now = time.ms()
+  let dt = (now - last_ms) / 1000.0
+  last_ms = now
+  if running {
+    left -= dt
+    if left <= 0.0 {
+      left = 0.0
+      running = false
+      finished = true
+      sound.beep(880, 0.35, 0.25)
+    }
+  }
+
+  let frac = left / total
+  let color = if finished { "#fb7185" } else { canvas.hsl(150.0 * frac, 70, 58) }
+
+  ui.accent(color)
+  ui.backdrop(color)
+  ui.card(30, 30, 460, 600)
+  ui.text("FOCUS TIMER", 260, 76, 15, "#8b949e", "center")
+
+  // glowing progress ring + big time
+  ui.ring(260, 270, 140, 18, frac, color)
+  ui.text(mmss(left), 260, 262, 76, "#e6edf3", "center")
+  let status = if finished { "Time is up!" } else if running { "focusing…" } else { "ready" }
+  ui.text(status, 260, 322, 17, "#8b949e", "center")
+
+  // controls
+  let label = if running { "Pause" } else { "Start" }
+  if ui.button(label, 60, 470, 190, 58) {
+    if finished { preset(total / 60.0) }
+    running = not running
+  }
+  if ui.ghost_button("Reset", 270, 470, 190, 58) { preset(total / 60.0) }
+
+  // presets
+  ui.text("PRESETS", 60, 566, 13, "#8b949e")
+  if ui.ghost_button("1 min", 60, 584, 130, 120 / 3) { preset(1) }
+  if ui.ghost_button("5 min", 195, 584, 130, 120 / 3) { preset(5) }
+  if ui.ghost_button("25 min", 330, 584, 130, 120 / 3) { preset(25) }
+})

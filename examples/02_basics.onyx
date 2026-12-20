@@ -1,0 +1,31 @@
+// functions, lists, loops
+fn double(n) = n * 2
+fn greet(name = "friend", shout = false) {
+  let text = "Hello, {name}"
+  if shout { text.upper() } else { text }
+}
+
+say double(21)
+say greet()
+say greet("Ada", shout: true)
+
+let nums = [3, 1, 4, 1, 5, 9, 2, 6]
+say nums.sorted()
+say nums.sum(), nums.max(), nums.mean()
+say [x * x for x in nums if x.is_odd()]
+
+for i in 1..=15 {
+  say match (i % 3, i % 5) {
+    (0, 0) => "FizzBuzz",
+    (0, _) => "Fizz",
+    (_, 0) => "Buzz",
+    _ => i to str,
+  }
+}
+
+var total = 0
+for (i, n) in nums.enumerate() {
+  if n > 5 { break }
+  total += n * i
+}
+say "total = {total}"

@@ -1,0 +1,14 @@
+{ "scopeName": "source.onyx", "name": "ONYX", "patterns": [
+  { "name": "comment.line.double-slash.onyx", "match": "//.*$" },
+  { "name": "comment.block.onyx", "begin": "/\\*", "end": "\\*/" },
+  { "name": "string.quoted.double.onyx", "begin": "\"", "end": "\"", "patterns": [ { "name": "constant.character.escape.onyx", "match": "\\\\." }, { "name": "meta.interpolation.onyx", "match": "\\{[^{}\"]*\\}" } ] },
+  { "name": "string.quoted.single.onyx", "begin": "'", "end": "'", "patterns": [ { "match": "\\\\." } ] },
+  { "name": "constant.numeric.onyx", "match": "\\b(0x[0-9a-fA-F_]+|0b[01_]+|\\d[\\d_]*(\\.\\d+)?)\\b" },
+  { "name": "keyword.control.onyx", "match": "\\b(if|else|match|while|loop|for|in|return|break|continue|defer)\\b" },
+  { "name": "keyword.declaration.onyx", "match": "\\b(fn|let|var|const|struct|enum|impl|trait|pub|import|use|test|requires|ensures)\\b" },
+  { "name": "keyword.operator.word.onyx", "match": "\\b(and|or|not|as|is|to)\\b" },
+  { "name": "constant.language.onyx", "match": "\\b(true|false|None|Some|Ok|Err)\\b" },
+  { "name": "support.function.builtin.onyx", "match": "\\b(say|print|println|emit|animate|assert|assert_eq|assert_ne|convert)\\b" },
+  { "name": "entity.name.type.onyx", "match": "\\b[A-Z][A-Za-z0-9_]*\\b" },
+  { "name": "entity.name.function.onyx", "match": "\\b[a-z_][A-Za-z0-9_]*(?=\\()" },
+  { "name": "keyword.operator.onyx", "match": "\\|>|=>|->|\\.\\.=?|\\?\\?" } ] }

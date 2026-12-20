@@ -1,0 +1,35 @@
+// structs, enums, traits, methods
+trait Describe {
+  fn area(self)
+  fn describe(self) = "{self.name()} with area {self.area():.2}"
+}
+
+struct Circle { r }
+struct Rect { w, h = 1 }
+
+impl Describe for Circle {
+  fn area(self) = math.pi * self.r ** 2
+  fn name(self) = "circle"
+}
+impl Describe for Rect {
+  fn area(self) = self.w * self.h
+  fn name(self) = "rect"
+}
+
+let shapes = [Circle(r: 2), Rect(w: 3, h: 4), Rect { w: 5 }]
+for s in shapes { say s.describe() }
+
+enum Light { Red, Yellow, Green }
+impl Light {
+  fn next(self) = match self {
+    Red => Green,
+    Green => Yellow,
+    Yellow => Red,
+  }
+}
+var l = Red
+for _ in 0..4 { say l; l = l.next() }
+
+// extend built-in types
+impl num { fn double(self) = self * 2 }
+say 21.double()

@@ -1,0 +1,23 @@
+// data pipelines
+let words = "the quick brown fox jumps over the lazy dog the end".words()
+
+let freq = words
+  |> group_by(|w| w)
+  |> map_values(|g| g.len())
+
+let top = freq.entries()
+  |> sorted_by(|e| -e.1)
+  |> take(3)
+
+for (word, n) in top { say "{word:<6} {n}" }
+
+say (1..=10).to_list() |> filter(|n| n.is_even()) |> map(|n| n ** 2)
+say [3, 1, 2] |> sorted() |> reversed() |> join(" > ")
+
+let people = [
+  {name: "Ada", age: 36},
+  {name: "Linus", age: 28},
+  {name: "Grace", age: 45},
+]
+say people |> sorted_by(|p| p["age"]) |> map(|p| p["name"])
+say json.encode(people[0])

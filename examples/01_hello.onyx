@@ -1,0 +1,25 @@
+// ONYX reads like plain English. No semicolons, no types required.
+let name = "AIX"
+var score = 10
+
+say "Hello {name}!"            // {…} puts any value inside text
+score += 5
+say "Score: {score}"
+
+// easy conversions: use `to`
+say "42" to int + 8            // 50
+say 7 to str + " days"         // 7 days
+say 3.99 to int                // 3
+say 255 to hex                 // ff
+say 14 to roman                // XIV
+say "yes" to bool              // true
+
+// units just work
+say 100.convert("cm", "in").round_to(1)    // 39.4
+say convert(100, "c", "f")                 // 212
+
+// formatting
+say "{1234567.891:,.2}"        // 1,234,567.89
+say "{0.256:.1%}"              // 25.6%
+let hi = "hi"
+say "{7:03} |{hi:>6}|"       // 007 |    hi|

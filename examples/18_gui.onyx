@@ -1,0 +1,33 @@
+// SwiftUI-style declarative GUI. Build views, then gui.app() writes a reactive web app (see the Preview tab).
+// $name and [[expression]] inside text are live: they update whenever the state changes.
+gui.app("Habit Studio", VStack([
+  HStack([
+    VStack([Title("Habit Studio").gradient_text(), Caption("Build streaks. Watch them grow.")], 2),
+    Spacer(),
+    Avatar("CB").animate("pop")
+  ]),
+  Grid(3, [
+    VStack([Caption("STREAK"), Text("$streak").font(40, 800).gradient_text(), Caption("days")]).card().hover("tilt").animate("slide"),
+    VStack([Caption("TODAY"), Text("$done/$goal").font(40, 800), Progress("done", "goal")]).card().hover("lift").animate("slide", 0.1),
+    VStack([Caption("MOOD"), Text("[[moods[mood]]]").font(40), Badge("[[mood*20]]% happy")]).card().hover("glow").animate("slide", 0.2),
+  ], 14),
+  Card([
+    Heading("Last 7 days"),
+    Chart("area", "week", "var(--acc)")
+  ]).animate("fade", 0.3),
+  Card([
+    Slider("Daily goal", "goal", 1, 12),
+    Toggle("Dark accents", "dark"),
+    Picker("Mood", "mood", ["1", "2", "3", "4", "5"]),
+    HStack([
+      Button("Complete a habit", "inc:done;js:week=week.slice(1).concat([done])"),
+      Button("Reset", "set:done=0").ghost()
+    ])
+  ]),
+  Card([
+    Heading("Tasks"),
+    HStack([TextField("Add a task and press Enter", "draft", "push:tasks=draft;set:draft=''"), Button("Add", "push:tasks=draft;set:draft=''")]),
+    ForEach("tasks", HStack([Text("$item"), Spacer(), Button("✕", "remove:tasks@i").ghost().font(12)]), "Nothing yet — add your first task")
+  ])
+], 18), {"theme": "aurora", "state": {"streak": 12, "done": 3, "goal": 5, "mood": "4", "dark": true, "draft": "", "tasks": ["Stretch", "Read 10 pages"], "week": [2, 4, 3, 5, 4, 6, 3], "moods": ["", "😞", "😕", "😐", "🙂", "🤩"]}})
+say "GUI generated — open the Preview tab"

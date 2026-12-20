@@ -1,0 +1,12 @@
+// generative art: click Run in the sandbox
+canvas.size(640, 640)
+canvas.background("#07080d")
+random.seed(7)
+canvas.translate(320, 320)
+canvas.no_stroke()
+for i in 0..900 {
+  let a = i * 2.39996           // golden angle
+  let r = 9.5 * math.sqrt(i)
+  canvas.fill(canvas.hsl(200 + i * 0.18, 85, 40 + (i % 30)))
+  canvas.circle(math.cos(a) * r, math.sin(a) * r, 2 + i / 160)
+}

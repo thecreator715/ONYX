@@ -1,0 +1,52 @@
+// WEBSITE: a two-page site. HTML lives in """ text blocks (raw text, so quotes and { } are fine).
+// Press Run and open the Preview tab. Links between pages work.
+let name = "Northwind Coffee"
+let tagline = "Small batch beans, roasted every Tuesday."
+
+let css = """
+:root { --ink: #1c1917; --paper: #faf7f2; --accent: #b45309; }
+* { box-sizing: border-box; margin: 0; }
+body { font: 17px/1.6 Georgia, serif; color: var(--ink); background: var(--paper); }
+nav { display: flex; gap: 24px; align-items: center; padding: 20px 6vw; border-bottom: 1px solid #e7e0d5; }
+nav b { flex: 1; font-size: 20px; letter-spacing: .04em; }
+nav a { color: var(--ink); text-decoration: none; }
+nav a:hover { color: var(--accent); }
+.hero { padding: 12vh 6vw; background: linear-gradient(135deg, #fde68a, #fdba74); }
+.hero h1 { font-size: clamp(36px, 7vw, 72px); line-height: 1.05; max-width: 14ch; }
+.hero p { margin: 18px 0 28px; font-size: 20px; max-width: 34ch; }
+.btn { display: inline-block; padding: 14px 26px; border-radius: 999px; background: var(--ink); color: white; text-decoration: none; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; padding: 8vh 6vw; }
+.card { background: white; border-radius: 18px; padding: 24px; box-shadow: 0 8px 30px rgba(0,0,0,.06); }
+.card h3 { margin-bottom: 6px; } .price { color: var(--accent); font-weight: bold; }
+footer { padding: 30px 6vw; color: #78716c; font-size: 14px; }
+"""
+
+let nav = """
+<nav><b>{{name}}</b><a href="index.html">Home</a><a href="menu.html">Menu</a></nav>
+"""
+
+let beans = [("Ethiopia Guji", "Blueberry, jasmine", 18), ("Colombia Huila", "Caramel, red apple", 16), ("Sumatra Mandheling", "Cocoa, cedar", 15)]
+var cards = ""
+for b in beans {
+  cards += "<div class=\"card\"><h3>{b.0}</h3><p>{b.1}</p><p class=\"price\">${b.2} / 12 oz</p></div>"
+}
+
+emit("style.css", css)
+
+emit("index.html", fill("""
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{name}}</title><link rel="stylesheet" href="style.css"></head><body>
+{{nav}}
+<section class="hero"><h1>{{tagline}}</h1><p>Ordered by 2pm, roasted Tuesday, at your door by Friday.</p><a class="btn" href="menu.html">See the menu →</a></section>
+<footer>© {{name}} · made with ONYX</footer></body></html>
+""", {name: name, tagline: tagline, nav: fill(nav, {name: name})}))
+
+emit("menu.html", fill("""
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu · {{name}}</title><link rel="stylesheet" href="style.css"></head><body>
+{{nav}}
+<section class="grid">{{cards}}</section>
+<footer>© {{name}} · made with ONYX</footer></body></html>
+""", {name: name, nav: fill(nav, {name: name}), cards: cards}))
+
+say "built {name}: index.html, menu.html, style.css"

@@ -1,0 +1,1 @@
+{ "name": "onyx-lang", "version": "1.0.0", "description": "ONYX — the AIX programming language. Rust-shaped, human-friendly.", "main": "src/onyx.js", "bin": { "onyx": "bin/onyx.js" }, "scripts": { "test": "node tests/run.js", "build:sandbox": "node sandbox/build.js" }, "license": "MIT" }
