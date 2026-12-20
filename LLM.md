@@ -210,7 +210,7 @@ gui.app("Counter", VStack([
 ## 7b. Node operator tools: `xrpl.*` and `net.*`
 
 Pure helpers (work everywhere): `xrpl.drops(xrp)` `xrpl.xrp(drops)` `xrpl.fmt(drops)` `xrpl.reserve(base, inc, owners)` `xrpl.quorum(n)` `xrpl.fault_tolerance(n)` `xrpl.open_ledger_fee(count, {target, multiplier, base_fee})` `xrpl.fee_curve(upto)` `xrpl.valid_address(addr)` `xrpl.rpc_body(method, params)` `xrpl.parse(json)` `xrpl.cfg({...})` (full rippled.cfg text: `peer_port rpc_port ws_port rpc_ip admin node_size network_id ledger_history fetch_depth database_path node_db_path validators_file ips ips_fixed voting{reference_fee account_reserve owner_reserve} amendments veto_amendments validator_token`) `xrpl.validators_txt(keys, {sites, list_keys, threshold})`.
-Network (command line only, otherwise a clear error): `xrpl.rpc(url, method, params)` → map, `net.get(url)` `net.post(url, body)` `net.json(url)`.
+Network (command line only, otherwise a clear error): `xrpl.call(url, method, params)` → map, `net.get(url)` `net.post(url, body)` `net.get_json(url)`.
 Units are **drops** (1 XRP = 1,000,000 drops). `[voting]` values are drops. Never put validator tokens or secrets in generated output you are asked to share.
 
 ---

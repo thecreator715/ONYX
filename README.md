@@ -53,8 +53,8 @@ MIT licensed.
 
 ONYX can plan, configure and drive XRP Ledger style networks.
 
-- `xrpl.*`: drops and XRP conversion, reserves, validator quorum and fault tolerance, the open-ledger fee escalation model, address checks, `rippled.cfg` and `validators.txt` generation, and `xrpl.rpc` to call a node's JSON-RPC.
-- `net.*`: plain `get`, `post` and `json` over HTTP (command line only).
+- `xrpl.*`: drops and XRP conversion, reserves, validator quorum and fault tolerance, the open-ledger fee escalation model, address checks, `rippled.cfg` and `validators.txt` generation, and read-only shortcuts to a public or your own node (`xrpl.rpc`, `xrpl.balance`, `xrpl.account_info`, ...; `xrpl.call(url, ...)` for one specific node).
+- `net.*`: `get`, `post` and `get_json` over HTTP, returning `Ok`/`Err`.
 - `node.*`: start, watch, close ledgers on and stop a `rippled` process (command line with `--allow-exec` only).
 
 See `examples/19_xrpl_node.onyx` and the "Node operator tools" and "Running a node" sections of `LANGUAGE.md`.

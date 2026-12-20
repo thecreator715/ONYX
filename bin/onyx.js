@@ -31,7 +31,7 @@ function exec(cmd, args, o) {
   const ch = cp.spawn(cmd, args, { detached: true, stdio: ['ignore', fd, fd] }); ch.on('error', () => { }); ch.unref(); if (!ch.pid) throw new Error('could not start ' + cmd); return ch.pid;
 }
 const sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
-const HOST = allowExec ? { http, exec, sleep } : { http, sleep };
+const HOST = allowExec ? { exec, sleep } : { sleep };
 function load(f) { try { return fs.readFileSync(f, 'utf8'); } catch (e) { console.error(`onyx: can't read "${f}"`); process.exit(2); } }
 function writeFiles(I) { if (!I.files.length) return; fs.mkdirSync('onyx-out', { recursive: true }); for (const f of I.files) { const p = path.join('onyx-out', path.basename(f.name)); fs.writeFileSync(p, f.content); console.error(`wrote ${p}`); } }
 function run(f, opts = {}) {

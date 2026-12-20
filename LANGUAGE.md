@@ -288,7 +288,7 @@ The sandbox reopens on the tab, right-frame tab, caret position, scroll position
 Every `gui.app(...)` page is now an installable web app: full-screen standalone mode, an auto-generated icon (first letter of the title on a gradient), safe-area padding for the notch, and 16px inputs so iOS doesn't zoom. Host `index.html` anywhere over https, open it in Safari on the iPhone, tap Share, then Add to Home Screen.
 
 ## Node operator tools (v5.0): `xrpl.*` and `net.*`
-For people who run or design XRP Ledger style networks. Pure helpers work everywhere (sandbox, CLI, Mac app); `net` and `xrpl.rpc` need a host that allows the network, which the command line does (`node bin/onyx.js run file.onyx`, uses `curl`). In the browser sandbox they stop with a clear message.
+For people who run or design XRP Ledger style networks. Pure helpers work everywhere (sandbox, CLI, Mac app); the network calls (`net.*`, `xrpl.rpc`, `xrpl.call`) need a host that allows the network: the command line (uses `curl`) or a page that may call out. They return `Ok`/`Err`, except `xrpl.call`, which stops with an error. `xrpl.rpc(method, params)` and the shortcuts `xrpl.balance`, `xrpl.account_info` and friends talk to a public node by default; `xrpl.node(url)` points them at your own. `xrpl.call(url, method, params)` calls one specific node and returns a map.
 
 ```onyx
 xrpl.drops(1.5)                      // 1500000        xrpl.xrp(2500000) // 2.5       xrpl.fmt(12345678) // "12.345678 XRP"
@@ -305,8 +305,8 @@ let cfg = xrpl.cfg({peer_port: 51235, rpc_port: 5005, ws_port: 6006, node_size: 
 let vl = xrpl.validators_txt(["nHU…", "nHB…"])                // validators.txt as text
 emit("rippled.cfg", cfg)
 // needs network (CLI):
-let fee = xrpl.rpc("http://127.0.0.1:5005", "fee", {})        // calls a node's JSON-RPC, answer is a map
-net.get(url)   net.post(url, body)   net.json(url)
+let fee = xrpl.call("http://127.0.0.1:5005", "fee", {})        // calls a node's JSON-RPC, answer is a map
+net.get(url)   net.post(url, body)   net.get_json(url)    // Ok(text) or Err(message)
 ```
 `xrpl.open_ledger_fee` models rippled's transaction queue escalation (fee level grows with the square of the ledger size once it passes the target); it is a model for planning, not a guarantee. Fee and reserve settings in `[voting]` are your node's vote, in drops: the network adopts values that enough validators vote for, on the next flag ledger.
 

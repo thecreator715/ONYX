@@ -227,6 +227,9 @@ t('xrpl cfg voting', 'let c = xrpl.cfg({voting: {reference_fee: 10, account_rese
 te('node needs exec permission', 'node.start("x.cfg")', '--allow-exec');
 t('node status of a dead node', 'say node.status("http://127.0.0.1:1").up', 'false');
 t('xrpl validators file', 'say xrpl.validators_txt(["nHa", "nHb"]).contains("[validators]\\nnHa\\nnHb")', 'true');
-te('net refuses in the sandbox', 'net.get("http://localhost:1")', 'network');
+t('net get on a dead host is an Err', `match net.get("http://127.0.0.1:1") {
+  Ok(x) => say "ok"
+  Err(e) => say "err"
+}`, 'err');
 
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
