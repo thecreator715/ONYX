@@ -1713,6 +1713,73 @@ input[type=text],input[type=number],select{width:100%;background:var(--card);bor
   const KEYALIAS = { left: 'arrowleft', right: 'arrowright', up: 'arrowup', down: 'arrowdown', space: ' ', spacebar: ' ', esc: 'escape', return: 'enter' };
   const nk = k => { k = String(k).toLowerCase(); return KEYALIAS[k] || k; };
   ns('key', { down: k => I.keys.has(nk(k)), pressed: k => I.keyHit.has(nk(k)), any: () => I.keys.size > 0 });
+  // ── xrpl.* and net.*: node operators' tools (fees, reserves, configs, JSON-RPC). Pure helpers work everywhere; net needs a host that allows the network (the command line does).
+  {
+    const B58 = 'rpshnaf39wBUDNEGHJKLM4PQRST7VWXYZ2bcdeCg65jkm8oFqi1tuvAxyz';
+    const sha = bytes => { const K = [], H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]; for (let i = 2, n = 0; n < 64; i++) { let q = true; for (let j = 2; j * j <= i; j++) if (i % j === 0) { q = false; break; } if (q) K[n++] = (Math.cbrt(i) % 1 * 4294967296) | 0; }
+      const l = bytes.length, w = []; const m = bytes.slice(); m.push(0x80); while (m.length % 64 !== 56) m.push(0); const bl = l * 8; for (let i = 7; i >= 0; i--) m.push(i > 3 ? 0 : (bl >>> (i * 8)) & 255);
+      const r = (x, n) => (x >>> n) | (x << (32 - n));
+      for (let o = 0; o < m.length; o += 64) { for (let i = 0; i < 16; i++) w[i] = (m[o + i * 4] << 24) | (m[o + i * 4 + 1] << 16) | (m[o + i * 4 + 2] << 8) | m[o + i * 4 + 3]; for (let i = 16; i < 64; i++) { const a = r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3), b = r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + a + w[i - 7] + b) | 0; }
+        let [a, b, c, d, e, f, g, h] = H; for (let i = 0; i < 64; i++) { const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) | 0, t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & b) ^ (a & c) ^ (b & c))) | 0; h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = b; b = a; a = (t1 + t2) | 0; }
+        H[0] = (H[0] + a) | 0; H[1] = (H[1] + b) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0; H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0; }
+      const out = []; for (const x of H) out.push((x >>> 24) & 255, (x >>> 16) & 255, (x >>> 8) & 255, x & 255); return out; };
+    const m2o = v => { const o = {}; if (v instanceof Map) for (const [k, x] of v) o[k] = toJs(x); return o; };
+    const sec = (title, lines) => lines.length ? '[' + title + ']\n' + lines.join('\n') + '\n\n' : '';
+    const list = v => (Array.isArray(v) ? v : v === undefined || v === null ? [] : [v]).map(x => String(x));
+    const hostHttp = (method, url, body, headers) => { if (!I.host.http) throw I.err('net needs a host that allows network access. The ONYX command line does (node bin/onyx.js run file.onyx). The browser sandbox does not.'); return I.host.http(method, String(url), body === undefined ? '' : String(body), headers instanceof Map ? m2o(headers) : {}); };
+    const rpc = (url, method, params) => { const body = JSON.stringify({ method: String(method), params: [params instanceof Map ? m2o(params) : {}] }); const t = hostHttp('POST', url, body, new Map([['Content-Type', 'application/json']])); let j; try { j = JSON.parse(t); } catch (e) { throw I.err('The node did not answer with JSON: ' + String(t).slice(0, 120)); } return fromJs(j.result || j); };
+    const feeDrops = (count, o) => { const target = o.target || 256, mult = o.multiplier || 500, base = o.base_fee || 10, n = count + 1; const level = n <= target ? 256 : Math.max(256, Math.floor(mult * n * n / (target * target))); return Math.max(base, Math.ceil(level * base / 256)); };
+    ns('xrpl', {
+      drops: x => Math.round(num(x, 'xrpl.drops') * 1e6), xrp: d => num(d, 'xrpl.xrp') / 1e6,
+      fmt: d => { const x = num(d, 'xrpl.fmt') / 1e6; return x.toLocaleString('en-US', { maximumFractionDigits: 6 }) + ' XRP'; },
+      reserve: (base, inc, owners = 0) => num(base, 'xrpl.reserve') + num(inc, 'xrpl.reserve') * num(owners, 'xrpl.reserve'),
+      quorum: n => Math.ceil(0.8 * num(n, 'xrpl.quorum')),
+      fault_tolerance: n => { n = num(n, 'xrpl.fault_tolerance'); const q = Math.ceil(0.8 * n); return new Map([['validators', n], ['quorum', q], ['can_be_offline', n - q], ['note', 'approximate: 80% agreement is needed to validate; safety also depends on how much your validators trust the same list']]); },
+      open_ledger_fee: (count, o) => feeDrops(num(count, 'xrpl.open_ledger_fee'), o instanceof Map ? m2o(o) : {}),
+      fee_curve: (upto, o) => { const oo = o instanceof Map ? m2o(o) : {}; const r = []; const step = Math.max(1, Math.round(num(upto, 'xrpl.fee_curve') / 40)); for (let c = 0; c <= upto; c += step) r.push(new Tuple([c, feeDrops(c, oo)])); return r; },
+      valid_address: a => { a = String(a); if (!/^r[1-9A-HJ-NP-Za-km-z]{24,34}$/.test(a)) return false; let n = 0n; for (const ch of a) { const i = B58.indexOf(ch); if (i < 0) return false; n = n * 58n + BigInt(i); } const bytes = []; while (n > 0n) { bytes.unshift(Number(n & 255n)); n >>= 8n; } for (const ch of a) { if (ch === 'r') bytes.unshift(0); else break; } if (bytes.length !== 25) return false; const h = sha(sha(bytes.slice(0, 21))); return bytes.slice(21).every((x, i) => x === h[i]); },
+      rpc_body: (method, params) => JSON.stringify({ method: String(method), params: [params instanceof Map ? m2o(params) : {}] }),
+      parse: t => { try { return fromJs(JSON.parse(String(t))); } catch (e) { throw I.err('xrpl.parse: that is not JSON'); } },
+      rpc,
+      validators_txt: (keys, o) => { const oo = o instanceof Map ? m2o(o) : {}; return sec('validators', list(keys)) + sec('validator_list_sites', list(oo.sites)) + sec('validator_list_keys', list(oo.list_keys)) + sec('validator_list_threshold', oo.threshold === undefined ? [] : [String(oo.threshold)]); },
+      cfg: o => { const c = o instanceof Map ? m2o(o) : {}; const v = c.voting || {}; const port = (name, ip, p, proto, admin) => '[' + name + ']\nport = ' + p + '\nip = ' + ip + '\nprotocol = ' + proto + '\n' + (admin ? 'admin = ' + admin + '\n' : '') + '\n';
+        let t = '# generated by ONYX (xrpl.cfg): review every line before running a node\n\n';
+        t += '[server]\nport_rpc_admin_local\nport_peer\nport_ws_admin_local\n\n';
+        t += port('port_rpc_admin_local', c.rpc_ip || '127.0.0.1', c.rpc_port || 5005, 'http', c.admin || '127.0.0.1');
+        t += port('port_ws_admin_local', c.rpc_ip || '127.0.0.1', c.ws_port || 6006, 'ws', c.admin || '127.0.0.1');
+        t += port('port_peer', '0.0.0.0', c.peer_port || 51235, 'peer');
+        if (c.network_id !== undefined) t += '[network_id]\n' + c.network_id + '\n\n';
+        t += '[node_size]\n' + (c.node_size || 'medium') + '\n\n';
+        t += '[node_db]\ntype=NuDB\npath=' + (c.node_db_path || '/var/lib/rippled/db/nudb') + '\nonline_delete=' + (c.online_delete || 512) + '\nadvisory_delete=0\n\n';
+        t += '[database_path]\n' + (c.database_path || '/var/lib/rippled/db') + '\n\n';
+        t += '[debug_logfile]\n' + (c.debug_logfile || '/var/log/rippled/debug.log') + '\n\n';
+        t += '[ledger_history]\n' + (c.ledger_history === undefined ? 256 : c.ledger_history) + '\n\n';
+        t += '[fetch_depth]\n' + (c.fetch_depth || 'full') + '\n\n';
+        t += '[sntp_servers]\ntime.windows.com\ntime.apple.com\ntime.nist.gov\npool.ntp.org\n\n';
+        t += '[validators_file]\n' + (c.validators_file || 'validators.txt') + '\n\n';
+        t += sec('ips', list(c.ips)) + sec('ips_fixed', list(c.ips_fixed));
+        const vl = []; if (v.reference_fee !== undefined) vl.push('reference_fee = ' + Math.round(v.reference_fee)); if (v.account_reserve !== undefined) vl.push('account_reserve = ' + Math.round(v.account_reserve)); if (v.owner_reserve !== undefined) vl.push('owner_reserve = ' + Math.round(v.owner_reserve));
+        t += sec('voting', vl);
+        if (c.validator_token) t += '[validator_token]\n' + c.validator_token + '\n\n';
+        t += sec('amendments', list(c.amendments)) + sec('veto_amendments', list(c.veto_amendments));
+        t += '[ssl_verify]\n' + (c.ssl_verify === false ? 0 : 1) + '\n';
+        return t; },
+    });
+    // node.*: run and watch a rippled process. Needs a host that allows running programs (CLI with --allow-exec).
+    const needExec = () => { if (!I.host.exec) throw I.err('node needs permission to run programs. Start the command line with --allow-exec: node bin/onyx.js run file.onyx --allow-exec. The browser sandbox cannot.'); };
+    const nodeStatus = url => { let r; try { r = rpc(url, 'server_info', new Map()); } catch (e) { return fromJs({ state: 'down', up: false }); }
+      const info = r instanceof Map ? r.get('info') : null; if (!(info instanceof Map)) return fromJs({ state: 'down', up: false });
+      const g = (m, k) => (m instanceof Map ? m.get(k) : undefined); const vl = g(info, 'validated_ledger');
+      return fromJs({ up: true, state: g(info, 'server_state'), ledger: g(vl, 'seq'), peers: g(info, 'peers'), uptime: g(info, 'uptime'), load: g(info, 'load_factor'), build: g(info, 'build_version'), base_fee: g(vl, 'base_fee_xrp'), reserve_base: g(vl, 'reserve_base_xrp'), reserve_inc: g(vl, 'reserve_inc_xrp') }); };
+    ns('node', {
+      start: (cfg, o) => { needExec(); const c = o instanceof Map ? m2o(o) : {}; const args = ['--conf', String(cfg)]; if (c.standalone) args.unshift('-a', '--start'); const pid = I.host.exec(String(c.bin || 'rippled'), args, { log: String(c.log || 'onyx-out/rippled.log') }); return pid; },
+      status: url => nodeStatus(String(url)),
+      wait_ready: (url, secs) => { const end = Date.now() + 1000 * (secs === undefined ? 30 : num(secs, 'node.wait_ready')); while (Date.now() < end) { const s = nodeStatus(String(url)); if (s instanceof Map && s.get('up') === true) return true; if (I.host.sleep) I.host.sleep(1000); else break; } return false; },
+      accept: url => rpc(String(url), 'ledger_accept', new Map()),
+      stop: url => rpc(String(url), 'stop', new Map()),
+    });
+    ns('net', { get: (url, headers) => hostHttp('GET', url, '', headers), post: (url, body, headers) => hostHttp('POST', url, body, headers), json: (url) => { try { return fromJs(JSON.parse(hostHttp('GET', url, '', undefined))); } catch (e) { if (e instanceof OnyxError) throw e; throw I.err('net.json: the answer was not JSON'); } } });
+  }
   ns('sound', { beep: (f = 440, d = 0.15, v = 0.2) => { if (I.host.beep) I.host.beep(num(f, 'sound.beep'), num(d, 'sound.beep'), num(v, 'sound.beep')); } });
   ns('store', {
     get: k => { const m = I.host.store ? I.host.store.get(String(k)) : I.store.get(String(k)); if (m === null || m === undefined) return NONE; try { return Some(fromJs(JSON.parse(m))); } catch (e) { return NONE; } },

@@ -398,3 +398,61 @@ body.wrap .code textarea,body.wrap .code pre{white-space:pre-wrap!important;word
   lay.addEventListener('change', lock); mode.addEventListener('change', lock);
   lock(); setInterval(lock, 1500);
 })();
+
+/* ───────── v4.4: auto-fix errors ─────────
+   1) deterministic repairs for the mistakes XQ and people make most (unclosed text blocks, strings, brackets,
+      bare drawing calls, a literal { in a string), applied and re-run up to 5 times;
+   2) if an error is still left, XQ is asked once to fix it. A button in the status bar turns it off. */
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id), src = $('src'); if (!src || typeof window.run !== 'function') return;
+  const KEY = 'onyx.autofix'; let on = true; try { on = localStorage.getItem(KEY) !== '0'; } catch (e) { }
+  const CANVAS = ['rect', 'circle', 'line', 'text', 'push', 'pop', 'stroke', 'clear', 'ellipse', 'triangle', 'polygon', 'translate', 'rotate', 'scale', 'background', 'stroke_width', 'font', 'image', 'arc', 'curve', 'shadow', 'gradient'];
+  const TOP = /^(emit\(|let |var |fn |say |print|canvas\.|gui\.|ui\.|for |while |if |match |use |struct |enum |impl |animate)/;
+  function fixOne(code, err) {
+    if (!err) return null; const L = code.split('\n'), li = (err.line || 1) - 1, m = String(err.message || '');
+    if (/text block is never closed/.test(m)) {
+      const open = L[li] || ''; const pre = open.slice(0, Math.max(0, open.lastIndexOf('"""')));
+      let par = 0; for (const ch of pre) { if (ch === '(') par++; else if (ch === ')') par--; }
+      const close = '"""' + ')'.repeat(Math.max(0, par));
+      let at = -1; for (let i = li + 1; i < L.length; i++) { if (TOP.test(L[i])) { at = i; break; } }
+      if (at < 0) return code.replace(/\s*$/, '') + '\n' + close + '\n';
+      while (at > li + 1 && !L[at - 1].trim()) at--; L.splice(at, 0, close); return L.join('\n');
+    }
+    if (/this string is never closed/.test(m)) { if (L[li] != null) { L[li] = L[li] + '"'; return L.join('\n'); } }
+    if (/inside a string is never closed/.test(m) && L[li] != null) { const c = (err.col || 1) - 1; if (L[li][c] === '{') { L[li] = L[li].slice(0, c) + '\\{' + L[li].slice(c + 1); return L.join('\n'); } }
+    if (/this `\{` is never closed/.test(m)) return code.replace(/\s*$/, '') + '\n}\n';
+    if (/this `\(` is never closed/.test(m)) return code.replace(/\s*$/, '') + ')\n';
+    if (/comment is never closed/.test(m)) return code.replace(/\s*$/, '') + '\n*/\n';
+    const k = /I don't know what `?([a-z_]+)`? is/.exec(m);
+    if (k && CANVAS.includes(k[1]) && L[li] != null) { const re = new RegExp('(^|[^.\\w])' + k[1] + '\\(', 'g'); const n = L[li].replace(re, '$1canvas.' + k[1] + '('); if (n !== L[li]) { L[li] = n; return L.join('\n'); } }
+    return null;
+  }
+  window.__autofix = fixOne;
+  const orig = window.run; let busyFix = false, asked = {}, last = '';
+  function toast(m) { const t = $('toast'); if (!t) return; t.textContent = m; t.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('on'), 4200); }
+  window.run = function () {
+    orig(); if (!on || busyFix) return; let n = 0, notes = [], before = src.value;
+    busyFix = true;
+    try {
+      while (window.__lastErr && n < 5) {
+        const e = window.__lastErr, fixed = fixOne(src.value, e); if (!fixed || fixed === src.value) break;
+        try { window.__autosave && window.__autosave.flush(); } catch (x) { }
+        notes.push(String(e.message).replace(/^this /, '').slice(0, 60)); src.value = fixed; src.dispatchEvent(new Event('input', { bubbles: true })); n++; orig();
+      }
+    } finally { busyFix = false; }
+    window.__afUndo = n ? before : window.__afUndo;
+    if (n && !window.__lastErr) toast('Auto-fixed ' + n + (n > 1 ? ' problems' : ' problem') + ': ' + notes.join('; ') + '. Ctrl/Cmd+Z to undo.');
+    else if (n) toast('Auto-fixed ' + n + ', one problem left.');
+    const e = window.__lastErr;
+    if (!e) { asked = {}; return; }
+    const sig = e.message + '@' + e.line; const A = window.__aix;
+    if (A && A.S && A.S.ready && !A.busy() && !asked[sig] && Object.keys(asked).length < 3) { asked[sig] = 1; toast('Could not repair that by rule. Asking XQ to fix it…'); setTimeout(() => A.fixError(), 250); }
+  };
+  if ($('run')) $('run').onclick = () => window.run();
+  // status bar switch
+  const b = document.createElement('button'); b.id = 'afbtn'; b.className = 'run'; b.style.cssText = 'padding:2px 9px;font-size:11px;margin-left:8px';
+  const paint = () => { b.textContent = 'Auto-fix: ' + (on ? 'on' : 'off'); b.title = 'Repair errors automatically and ask XQ when a rule cannot'; b.style.opacity = on ? 1 : .6; };
+  b.onclick = () => { on = !on; try { localStorage.setItem(KEY, on ? '1' : '0'); } catch (e) { } paint(); toast('Auto-fix ' + (on ? 'on' : 'off')); }; paint();
+  const host = $('sb-pos') && $('sb-pos').parentNode; if (host) host.appendChild(b);
+})();

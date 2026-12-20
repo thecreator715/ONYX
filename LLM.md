@@ -40,7 +40,6 @@ Mental model: **ONYX = Rust's syntax and semantics, Python's friendliness, immed
 | Using `and`, `or`, `not` as function or module names | They are keywords. Bitwise helpers are `bits.band`, `bits.bor`, `bits.bxor`, `bits.bnot`. |
 | Rust, JS or Python syntax (`fn f<T>()`, `&x`, `def`, `=>` in lambdas, `import`) | ONYX syntax only. Lambdas are `|x| x + 1`. No imports: every module is global. |
 | `//` inside a text block expecting a comment | Inside `"""` it is literal text. |
-| Bare `rect(...)`, `circle(...)`, `fill("#f00")`, `push()` | All drawing is `canvas.rect(...)`, `canvas.fill(...)`, `canvas.push()`. Only `ui.*`, `emit`, `animate`, `say` and the `fill(text, {..})` template helper are bare. |
 | Calling UI functions outside `animate` | `ui.*` widgets draw and react **each frame**; call them inside `animate`. |
 | Wide statements with trailing `?` guessing types | Safe conversions return a `Result`: `"12".to_int()` → `Ok(12)`; add `?? 0` for a default. |
 
@@ -138,7 +137,6 @@ canvas.size(600, 600)                    // once, at the top
 animate(|t| { /* redraw EVERYTHING; t = seconds */ })
 ```
 - **Every frame starts blank with default styles.** Keep changing state in `var`s declared outside `animate`.
-- **Every drawing call is a method of `canvas`**: `canvas.rect(...)`, `canvas.fill("#fff")`, `canvas.push()`, `canvas.begin_path()`. A bare `rect(...)` or `circle(...)` is an error, and a bare `fill(text, {..})` is the page-template function, not a color. Names below are listed without the prefix for brevity.
 - **Shapes** (absolute coordinates, y grows downward): `rect round_rect circle ellipse line polygon polyline star arc pie ring`. Angles are radians (`math.tau`, 0 = right, `-math.pi/2` = top).
 - **Paths**: `begin_path move_to line_to curve_to quad_to path_arc close_path fill_path stroke_path draw_path`.
 - **Text**: `canvas.font("bold 48px monospace")`, `canvas.text("hi", x, y, size)`, `align("center","center")`, `text_width`. Text is filled with the fill color.
@@ -192,6 +190,17 @@ gui.app("Counter", VStack([
 - `gui.app(...)` writes `index.html`; `gui.html(...)` returns the page as text. The output is a self-contained, installable web app (standalone mode, generated icon, safe-area padding): host it over https, then iPhone Safari → Share → Add to Home Screen.
 
 ---
+
+## 7b. Node operator tools: `xrpl.*` and `net.*`
+
+Pure helpers (work everywhere): `xrpl.drops(xrp)` `xrpl.xrp(drops)` `xrpl.fmt(drops)` `xrpl.reserve(base, inc, owners)` `xrpl.quorum(n)` `xrpl.fault_tolerance(n)` `xrpl.open_ledger_fee(count, {target, multiplier, base_fee})` `xrpl.fee_curve(upto)` `xrpl.valid_address(addr)` `xrpl.rpc_body(method, params)` `xrpl.parse(json)` `xrpl.cfg({...})` (full rippled.cfg text: `peer_port rpc_port ws_port rpc_ip admin node_size network_id ledger_history fetch_depth database_path node_db_path validators_file ips ips_fixed voting{reference_fee account_reserve owner_reserve} amendments veto_amendments validator_token`) `xrpl.validators_txt(keys, {sites, list_keys, threshold})`.
+Network (command line only, otherwise a clear error): `xrpl.rpc(url, method, params)` → map, `net.get(url)` `net.post(url, body)` `net.json(url)`.
+Units are **drops** (1 XRP = 1,000,000 drops). `[voting]` values are drops. Never put validator tokens or secrets in generated output you are asked to share.
+
+---
+
+### 7c. Running a node (`node.*`, CLI with `--allow-exec` only)
+`node.start(cfg_path, {standalone, bin, log})` returns a pid. `node.status(url)` returns a map (`up`, `state`, `ledger`, `peers`, `uptime`, `load`, `build`, `base_fee`, `reserve_base`, `reserve_inc`), or `{up: false}`. `node.wait_ready(url, secs)` is a bool. `node.accept(url)` closes a ledger, `node.stop(url)` stops the node. In the browser sandbox these raise a clear error; do not use them there.
 
 ## 8. Websites and files
 

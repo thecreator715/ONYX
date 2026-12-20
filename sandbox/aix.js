@@ -434,6 +434,6 @@
     if (!document.body.classList.contains('hybrid')) show('aix');
     ask('This program fails. Fix it and return the whole corrected program in one ```onyx block.\n\nERROR:\n' + Onyx.formatError(e, src.value) + '\n\nCURRENT PROGRAM:\n```onyx\n' + src.value + '\n```', { label: 'Fix the error' });
   }
-  window.__aix = { S, draw, ask, fixError, newChat };
+  window.__aix = { S, draw, ask, fixError, newChat, busy: () => busy };
   init();
 })();
