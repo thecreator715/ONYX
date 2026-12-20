@@ -131,6 +131,22 @@ Conversions: `"42" to int`, `7 to str`, `255 to hex`, `10 to bin`, `14 to roman`
 
 ---
 
+## 5b. Network + XRPL node access
+
+Synchronous, always returns `Ok`/`Err`; handle it with `match` or `?`. Works in the browser runner and in Node.
+
+- `net.get(url)` -> `Ok(text)`; `net.get_json(url)` -> `Ok(value)`; `net.post(url, body)` (map/list is sent as JSON).
+- `xrpl.node(url?)` reads or sets the XRPL JSON-RPC node (default `https://xrplcluster.com`; a `wss://` address is mapped to https).
+- `xrpl.rpc(method, params_map)` calls any rippled method. Shortcuts: `xrpl.server_info()`, `xrpl.ledger()`, `xrpl.account_info(addr)`, `xrpl.balance(addr)` (XRP as a number), `xrpl.lines(addr)`, `xrpl.tx(hash)`, `xrpl.book(gets, pays, limit)`.
+- Read-only: never ask for or embed secrets or seeds; signing and submitting are out of scope.
+
+```onyx
+match xrpl.balance("rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY") {
+  Ok(x) => print("balance: {x} XRP"),
+  Err(e) => print("failed: {e}")
+}
+```
+
 ## 6. Canvas and animation
 
 ```onyx

@@ -1911,6 +1911,34 @@ input[type=text],input[type=number],select{width:100%;background:var(--card);bor
   const nk = k => { k = String(k).toLowerCase(); return KEYALIAS[k] || k; };
   ns('key', { down: k => I.keys.has(nk(k)), pressed: k => I.keyHit.has(nk(k)), any: () => I.keys.size > 0 });
   ns('sound', { beep: (f = 440, d = 0.15, v = 0.2) => { if (I.host.beep) I.host.beep(num(f, 'sound.beep'), num(d, 'sound.beep'), num(v, 'sound.beep')); } });
+  /* ---- network + XRPL node access (sync; host.http may override) ---- */
+  const httpSync = (method, url, body, headers) => {
+    if (I.host.http) return I.host.http(method, url, body, headers);
+    if (typeof XMLHttpRequest !== 'undefined') { const x = new XMLHttpRequest(); x.open(method, url, false); for (const k in (headers || {})) x.setRequestHeader(k, headers[k]); x.send(body === undefined ? null : body); return { status: x.status, text: x.responseText }; }
+    if (typeof require === 'function') { const cp = require('child_process'); const a = ['-sS', '-m', '20', '-X', method, '-w', '\n%{http_code}']; for (const k in (headers || {})) a.push('-H', k + ': ' + headers[k]); if (body !== undefined) a.push('--data-binary', body); a.push(url); const out = cp.execFileSync('curl', a, { encoding: 'utf8' }); const i = out.lastIndexOf('\n'); return { status: +out.slice(i + 1), text: out.slice(0, i) }; }
+    throw new Error('no network available in this host');
+  };
+  const netRaw = (method, url, body, headers) => { try { const r = httpSync(method, String(url), body, headers); return r.status >= 200 && r.status < 300 ? { ok: true, text: r.text } : { ok: false, err: `HTTP ${r.status}: ${String(r.text).slice(0, 200)}` }; } catch (e) { return { ok: false, err: 'network error: ' + (e.message || e) }; } };
+  const netCall = (m, u, b, h) => { const r = netRaw(m, u, b, h); return r.ok ? Ok(r.text) : Err(r.err); };
+  ns('net', {
+    get: url => netCall('GET', url), post: (url, body) => netCall('POST', url, typeof body === 'string' ? body : JSON.stringify(toJs(body)), { 'content-type': 'application/json' }),
+    get_json: url => { const r = netRaw('GET', url); return r.ok ? I.global.get('json').v.members.decode(r.text) : Err(r.err); },
+  });
+  let XNODE = 'https://xrplcluster.com';
+  const xrpRaw = (method, params) => {
+    const r = netRaw('POST', XNODE, JSON.stringify({ method, params: [params || {}] }), { 'content-type': 'application/json' }); if (!r.ok) return r;
+    try { const j = JSON.parse(r.text).result || {}; return j.status === 'error' ? { ok: false, err: `XRPL ${j.error}: ${j.error_message || j.error_exception || ''}` } : { ok: true, j }; } catch (e) { return { ok: false, err: 'bad XRPL reply: ' + e.message }; }
+  };
+  const xrpcall = (m, p) => { const r = xrpRaw(m, p); return r.ok ? Ok(fromJs(r.j)) : Err(r.err); };
+  ns('xrpl', {
+    node: url => { if (url !== undefined) XNODE = String(url).replace(/^wss?:\/\//, 'https://').replace(/:5006\d*$/, ''); return XNODE; },
+    rpc: (method, params) => xrpcall(String(method), params === undefined ? {} : toJs(params)),
+    server_info: () => xrpcall('server_info', {}), ledger: () => xrpcall('ledger', { ledger_index: 'validated' }),
+    account_info: a => xrpcall('account_info', { account: String(a), ledger_index: 'validated' }),
+    balance: a => { const r = xrpRaw('account_info', { account: String(a), ledger_index: 'validated' }); return r.ok ? Ok(Number(r.j.account_data.Balance) / 1e6) : Err(r.err); },
+    lines: a => xrpcall('account_lines', { account: String(a), ledger_index: 'validated' }),
+    tx: h => xrpcall('tx', { transaction: String(h) }), book: (gets, pays, limit) => xrpcall('book_offers', { taker_gets: toJs(gets), taker_pays: toJs(pays), limit: limit || 10 }),
+  });
   ns('store', {
     get: k => { const m = I.host.store ? I.host.store.get(String(k)) : I.store.get(String(k)); if (m === null || m === undefined) return NONE; try { return Some(fromJs(JSON.parse(m))); } catch (e) { return NONE; } },
     set: (k, v) => { const j = JSON.stringify(toJs(v)); if (I.host.store) I.host.store.set(String(k), j); else I.store.set(String(k), j); }, remove: k => { if (I.host.store) I.host.store.remove(String(k)); else I.store.delete(String(k)); },
