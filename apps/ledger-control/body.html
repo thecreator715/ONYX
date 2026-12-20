@@ -1,0 +1,206 @@
+<style>
+#app{display:grid;grid-template-columns:208px 1fr;grid-template-rows:auto 1fr;height:100%}
+.top{grid-column:1/3;display:flex;align-items:center;gap:14px;padding:12px 20px calc(12px) 20px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--line);background:linear-gradient(180deg,rgba(20,29,49,.9),rgba(15,22,37,.7));backdrop-filter:blur(8px)}
+.brand{display:flex;align-items:center;gap:10px;font:700 18px/1 var(--fd);letter-spacing:.2px}
+.brand i{width:26px;height:26px;border-radius:8px;background:conic-gradient(from 210deg,var(--ac),var(--ac2),var(--am),var(--ac));display:grid;place-items:center;box-shadow:0 0 22px rgba(91,157,255,.45)}
+.brand i::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--bg)}
+.brand small{display:block;font:400 11px/1.2 var(--fb);color:var(--mu);letter-spacing:.3px;margin-top:3px}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border:1px solid var(--line2);border-radius:999px;background:var(--s1);font-size:12px;color:var(--mu);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--dim)}.dot.ok{background:var(--ok);box-shadow:0 0 10px var(--ok)}.dot.bad{background:var(--bad);box-shadow:0 0 10px var(--bad)}.dot.am{background:var(--am);box-shadow:0 0 10px var(--am)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--s1)}
+.seg button{border:0;background:none;padding:6px 13px;cursor:pointer;color:var(--mu)}
+.seg button.on{background:var(--s3);color:var(--tx)}
+.btn{border:1px solid var(--line2);background:var(--s2);border-radius:10px;padding:7px 14px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--ac);background:var(--s3)}.btn:focus-visible,.seg button:focus-visible,.nav button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.btn.pri{background:linear-gradient(180deg,#6aa7ff,#4b86e6);border-color:#7fb2ff;color:#04101f;font-weight:600}.btn.pri:hover{filter:brightness(1.08)}
+.btn.am{border-color:rgba(242,177,85,.5);color:var(--am)}.btn.bad{border-color:rgba(255,107,129,.5);color:var(--bad)}
+.btn.sm{padding:4px 10px;font-size:12px;border-radius:8px}.btn[disabled]{opacity:.45;cursor:not-allowed}
+.nav{display:flex;flex-direction:column;gap:3px;padding:14px 10px;border-right:1px solid var(--line);overflow:auto}
+.nav button{display:flex;align-items:center;gap:11px;text-align:left;border:0;background:none;padding:9px 12px;border-radius:10px;cursor:pointer;color:var(--mu);font-weight:500}
+.nav button b{width:18px;text-align:center;font:500 14px var(--fm);color:var(--dim)}
+.nav button:hover{background:var(--s1);color:var(--tx)}
+.nav button.on{background:linear-gradient(90deg,rgba(91,157,255,.18),rgba(91,157,255,.04));color:var(--tx);box-shadow:inset 2px 0 0 var(--ac)}.nav button.on b{color:var(--ac)}
+.nav .gap{flex:1}.nav .note{font-size:11px;color:var(--dim);padding:10px 12px;line-height:1.4}
+main{overflow:auto;padding:22px 26px 40px;scroll-behavior:smooth}
+.page{display:none;max-width:1240px;margin:0 auto;animation:in .25s ease}.page.on{display:block}
+@keyframes in{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+h1{font:700 26px/1.15 var(--fd);margin:0 0 4px;letter-spacing:.1px;text-wrap:balance}
+.sub{color:var(--mu);margin:0 0 20px;max-width:70ch}
+h2{font:600 12px/1 var(--fb);text-transform:uppercase;letter-spacing:1.3px;color:var(--mu);margin:0 0 12px}
+.grid{display:grid;gap:14px}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g21{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}.g12{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+.card{background:linear-gradient(180deg,var(--s2),var(--s1));border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;min-width:0}
+.tile .k{font-size:11.5px;color:var(--mu);text-transform:uppercase;letter-spacing:1px}
+.tile .v{font:500 28px/1.15 var(--fm);margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.tile .d{font-size:12px;color:var(--mu);margin-top:4px;min-height:18px}
+.tile canvas{width:100%;height:38px;display:block;margin-top:8px}
+.st{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid}
+.st.ok{color:var(--ok);border-color:rgba(79,209,161,.4);background:rgba(79,209,161,.08)}.st.am{color:var(--am);border-color:rgba(242,177,85,.4);background:rgba(242,177,85,.08)}.st.bad{color:var(--bad);border-color:rgba(255,107,129,.4);background:rgba(255,107,129,.08)}.st.mu{color:var(--mu);border-color:var(--line2)}
+table{width:100%;border-collapse:collapse}th{font:600 11px var(--fb);text-transform:uppercase;letter-spacing:1px;color:var(--mu);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:8px 10px;border-bottom:1px solid rgba(35,48,73,.6);font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}td.m,.mono{font-family:var(--fm);font-size:12.5px}
+.scr{overflow:auto;max-height:340px}
+label.f{display:block;margin-bottom:12px}label.f>span{display:flex;justify-content:space-between;font-size:12px;color:var(--mu);margin-bottom:5px}label.f>span em{font-style:normal;color:var(--dim)}
+input[type=text],input[type=number],input[type=url],select,textarea{width:100%;background:var(--bg);border:1px solid var(--line2);border-radius:9px;padding:8px 11px}
+input[type=range]{width:100%;accent-color:var(--ac)}
+textarea{font:12.5px/1.55 var(--fm);resize:vertical;min-height:120px}
+.code{background:#070b13;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:12.5px/1.6 var(--fm);white-space:pre-wrap;word-break:break-word;overflow:auto;max-height:420px;color:#c7d3ee}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.row.sb{justify-content:space-between}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line2);background:var(--s1);border-radius:999px;padding:4px 11px;font-size:12px;cursor:pointer;color:var(--mu)}.chip:hover,.chip.on{color:var(--tx);border-color:var(--ac)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px}.kv dt{color:var(--mu)}.kv dd{margin:0;font-family:var(--fm);font-size:12.5px;text-align:right;overflow-wrap:anywhere}
+canvas.chart{width:100%;height:230px;display:block}
+.banner b{white-space:nowrap}.banner{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:11px;border:1px solid rgba(242,177,85,.35);background:rgba(242,177,85,.07);color:#f6d9ad;margin-bottom:16px;font-size:13px}
+.banner.info{border-color:rgba(91,157,255,.35);background:rgba(91,157,255,.07);color:#bcd4ff}
+.sw{position:relative;width:38px;height:22px;display:inline-block}.sw input{opacity:0;position:absolute;inset:0;cursor:pointer;margin:0}.sw i{position:absolute;inset:0;border-radius:999px;background:var(--line2);transition:.2s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.2s}.sw input:checked+i{background:var(--ac)}.sw input:checked+i::after{transform:translateX(16px)}.sw input:focus-visible+i{outline:2px solid var(--ac);outline-offset:2px}
+.modal{position:fixed;inset:0;background:rgba(3,6,12,.72);display:none;place-items:center;z-index:50;padding:20px}.modal.on{display:grid}
+.modal .box{background:var(--s2);border:1px solid var(--line2);border-radius:16px;padding:22px;max-width:460px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.modal h3{font:700 18px var(--fd);margin:0 0 8px}.modal p{color:var(--mu);margin:0 0 18px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--s3);border:1px solid var(--line2);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:80vw}.toast.on{opacity:1;transform:translateX(-50%)}
+.ring{width:150px;height:150px}
+.vlist{display:flex;flex-direction:column;gap:6px;max-height:300px;overflow:auto}
+.vrow{display:flex;gap:8px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:6px 10px;font:12px var(--fm)}.vrow span{flex:1;overflow:hidden;text-overflow:ellipsis}.vrow button{border:0;background:none;color:var(--dim);cursor:pointer;font-size:16px}.vrow button:hover{color:var(--bad)}
+.hint{font-size:12px;color:var(--dim);margin-top:6px}
+.sev{border-left:3px solid var(--line2);padding-left:10px}
+@media (max-width:900px){#app{grid-template-columns:1fr;grid-template-rows:auto auto 1fr}.top{grid-column:1}.nav{flex-direction:row;border-right:0;border-bottom:1px solid var(--line);overflow-x:auto;padding:8px}.nav .gap,.nav .note{display:none}.nav button{white-space:nowrap}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.g3,.g2,.g21,.g12{grid-template-columns:1fr}main{padding:16px 14px 40px}.top{flex-wrap:wrap;padding:10px 14px}.brand small{display:none}}
+</style>
+
+<div id="app">
+  <header class="top">
+    <div class="brand"><i></i><div>Ledger Control<small>rippled nodes, built with ONYX</small></div></div>
+    <div class="sp"></div>
+    <span class="pill" id="connPill"><span class="dot" id="connDot"></span><span id="connTxt">not connected</span></span>
+    <div class="seg" id="modeSeg" role="group" aria-label="Mode"><button data-m="demo" class="on">Demo node</button><button data-m="live">Live node</button></div>
+  </header>
+  <nav class="nav" id="nav" aria-label="Sections">
+    <button data-p="overview" class="on"><b>◉</b>Overview</button>
+    <button data-p="fees"><b>◈</b>Fees &amp; reserves</button>
+    <button data-p="amend"><b>✦</b>Amendments</button>
+    <button data-p="vals"><b>◇</b>Validators</button>
+    <button data-p="cfg"><b>≡</b>Config builder</button>
+    <button data-p="cons"><b>›_</b>Console</button>
+    <button data-p="onyx"><b>◆</b>ONYX script</button>
+    <div class="gap"></div>
+    <div class="note" id="navNote">Demo mode runs a simulated node. Nothing leaves this page.</div>
+  </nav>
+  <main id="main">
+
+  <section class="page on" id="p-overview">
+    <h1>Overview</h1><p class="sub">Live health of the connected node: ledger progress, fees, load and peers. Polls every 3 seconds.</p>
+    <div class="banner" id="demoBanner"><b>Demo</b><span>You are looking at a simulated node so you can try every control. Switch to <b>Live node</b>, enter your JSON-RPC address, and the same panel drives a real rippled.</span></div>
+    <div class="grid g4" id="tiles"></div>
+    <div class="grid g21" style="margin-top:14px">
+      <div class="card"><div class="row sb"><h2>Open ledger size</h2><span class="mono" style="color:var(--mu)" id="ols"></span></div><canvas class="chart" id="chSize"></canvas></div>
+      <div class="card"><h2>Node</h2><dl class="kv" id="nodeKv"></dl></div>
+    </div>
+    <div class="card" style="margin-top:14px"><div class="row sb"><h2>Peers</h2><span class="hint" id="peerCount"></span></div><div class="scr"><table><thead><tr><th>Address</th><th>Version</th><th>Ledger</th><th>Latency</th><th>Uptime</th><th>Dir</th></tr></thead><tbody id="peerBody"></tbody></table></div></div>
+  </section>
+
+  <section class="page" id="p-fees">
+    <h1>Fees &amp; reserves</h1><p class="sub">Design what a transaction and an account cost on your network, and see how the open-ledger fee escalates under load. All amounts are drops (1 XRP = 1,000,000 drops).</p>
+    <div class="banner info"><b>How this works</b><span>On an XRP Ledger network, fees and reserves are voted by validators and adopted on a flag ledger. Your node's vote is the <span class="mono">[voting]</span> section of its <span class="mono">rippled.cfg</span>. This panel builds that file, saves it, and shows what the network currently uses. It cannot change another operator's validators.</span></div>
+    <div class="grid g12">
+      <div class="card">
+        <h2>Voting targets (this node's vote)</h2>
+        <label class="f"><span>Reference fee <em>drops per transaction</em></span><input type="number" id="vFee" min="1" step="1"></label>
+        <input type="range" id="vFeeR" min="1" max="1000" step="1" aria-label="Reference fee slider">
+        <label class="f" style="margin-top:14px"><span>Account reserve <em>XRP to hold an account</em></span><input type="number" id="vRes" min="0" step="0.1"></label>
+        <label class="f"><span>Owner reserve <em>XRP per owned object</em></span><input type="number" id="vOwn" min="0" step="0.05"></label>
+        <div class="chips" id="presets" style="margin-bottom:12px"></div>
+        <div class="row"><button class="btn pri" id="btnApplyFees">Save vote to config</button><button class="btn" id="btnResetFees">Reset to network</button></div>
+        <div class="hint" id="feeHint"></div>
+      </div>
+      <div class="card">
+        <h2>What it costs</h2>
+        <div class="grid g2" id="costTiles"></div>
+        <div style="height:12px"></div>
+        <h2>Voting status</h2>
+        <div id="voteStatus" class="hint" style="margin:0"></div>
+      </div>
+    </div>
+    <div class="grid g12" style="margin-top:14px">
+      <div class="card">
+        <h2>Fee escalation (transaction queue)</h2>
+        <label class="f"><span>Target transactions per ledger <em>target_txn_in_ledger</em></span><input type="number" id="qTarget" min="1" step="1"></label>
+        <label class="f"><span>Escalation multiplier <em>minimum_escalation_multiplier</em></span><input type="number" id="qMult" min="1" step="1"></label>
+        <label class="f"><span>Queue depth in ledgers <em>ledgers_in_queue</em></span><input type="number" id="qLed" min="1" step="1"></label>
+        <label class="f"><span>Minimum queue size <em>minimum_queue_size</em></span><input type="number" id="qMin" min="1" step="1"></label>
+        <label class="f"><span>Per-account queue limit <em>maximum_txn_per_account</em></span><input type="number" id="qAcc" min="1" step="1"></label>
+        <div class="hint">Defaults shown are the ones I recall from the rippled docs; check them against your version's documentation before relying on them.</div>
+      </div>
+      <div class="card"><div class="row sb"><h2>Open-ledger fee vs ledger size</h2><span class="mono" style="color:var(--mu)" id="curveNow"></span></div><canvas class="chart" id="chCurve" style="height:300px"></canvas><div class="hint">Fee a new transaction must pay to enter the open ledger when it already holds N transactions. A model of rippled's escalation rule for planning, not a guarantee.</div></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-amend">
+    <h1>Amendments</h1><p class="sub">Protocol features your node knows about. Veto the ones you do not want your node to vote for; add them to the config for restarts.</p>
+    <div class="card">
+      <div class="row sb" style="margin-bottom:12px"><div class="chips" id="amFilter"><span class="chip on" data-f="all">All</span><span class="chip" data-f="enabled">Enabled</span><span class="chip" data-f="open">Not enabled</span><span class="chip" data-f="vetoed">Vetoed</span></div><input type="text" id="amSearch" placeholder="Search amendments" style="max-width:260px"></div>
+      <div class="scr" style="max-height:480px"><table><thead><tr><th>Name</th><th>Status</th><th>Supported</th><th>Id</th><th style="text-align:right">Vote</th></tr></thead><tbody id="amBody"></tbody></table></div>
+      <div class="hint" id="amHint"></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h2>Config lines for your vetoes</h2><div class="code" id="amCfg"></div></div>
+  </section>
+
+  <section class="page" id="p-vals">
+    <h1>Validators</h1><p class="sub">Who your node trusts. The quorum is how many of them must agree before a ledger is validated.</p>
+    <div class="grid g12">
+      <div class="card">
+        <h2>Trusted list</h2>
+        <div class="row" style="margin-bottom:10px"><input type="text" id="vIn" placeholder="Validator public key (starts with n)"><button class="btn" id="vAdd">Add</button></div>
+        <div class="vlist" id="vList"></div>
+        <div class="hint" id="vHint"></div>
+        <div style="height:14px"></div>
+        <label class="f"><span>Validator list sites <em>one per line</em></span><textarea id="vSites" rows="2" placeholder="https://vl.ripple.com"></textarea></label>
+        <label class="f"><span>Publisher keys <em>one per line</em></span><textarea id="vPub" rows="2" placeholder="ED2677ABFFD1B33AC6FBC3062B71F1E8397C1505E1C42C64D11AD1B28FF73F4734"></textarea></label>
+      </div>
+      <div class="card">
+        <div class="row" style="gap:20px;align-items:center"><canvas class="ring" id="vRing" width="300" height="300"></canvas>
+          <div><h2>Agreement</h2><div class="mono" style="font-size:26px" id="vQuorum"></div><div class="hint" id="vTol"></div></div></div>
+        <div style="height:14px"></div><h2>validators.txt</h2><div class="code" id="vTxt"></div>
+        <div class="row" style="margin-top:10px"><button class="btn" id="vCopy">Copy</button><button class="btn" id="vSave">Save to Mac</button></div>
+        <div class="hint">Quorum is 80% of the list, rounded up. Tolerance is approximate: safety also depends on how much your validators trust the same list.</div>
+        <div style="height:16px"></div><h2>Vote simulator (simplified)</h2>
+        <div id="voteSim"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="page" id="p-cfg">
+    <h1>Config builder</h1><p class="sub">Every setting that shapes a node, in one place. The file on the right is produced by ONYX's <span class="mono">xrpl.cfg</span>, the same function your scripts use.</p>
+    <div class="chips" id="cfgPresets" style="margin-bottom:14px"></div>
+    <div class="grid g12">
+      <div class="card" id="cfgForm"></div>
+      <div class="card"><div class="row sb"><h2>rippled.cfg</h2><div class="row"><button class="btn sm" id="cfgCopy">Copy</button><button class="btn sm pri" id="cfgSave">Save to Mac</button></div></div><div class="code" id="cfgOut" style="max-height:640px"></div><div class="hint" id="cfgHint"></div></div>
+    </div>
+  </section>
+
+  <section class="page" id="p-cons">
+    <h1>Console</h1><p class="sub">Send any JSON-RPC command to the connected node and read the answer. Admin commands work only on an admin port.</p>
+    <div class="grid g12">
+      <div class="card">
+        <h2>Request</h2>
+        <div class="chips" id="rpcChips" style="margin-bottom:10px"></div>
+        <textarea id="rpcIn" rows="7" spellcheck="false">{"method":"server_info","params":[{}]}</textarea>
+        <div class="row" style="margin-top:10px"><button class="btn pri" id="rpcSend">Send</button><span class="hint" id="rpcMs" style="margin:0"></span></div>
+        <div style="height:14px"></div><h2>History</h2><div class="vlist" id="rpcHist"></div>
+      </div>
+      <div class="card"><div class="row sb"><h2>Response</h2><button class="btn sm" id="rpcCopy">Copy</button></div><div class="code" id="rpcOut" style="max-height:620px">Send a request to see the answer.</div></div>
+    </div>
+    <div class="card" style="margin-top:14px;border-color:rgba(255,107,129,.3)"><h2>Danger zone (admin)</h2><div class="row"><button class="btn" id="dzAccept">Close ledger now (standalone)</button><button class="btn bad" id="dzStop">Stop the node</button></div><div class="hint">Closing a ledger by hand only works on a node started in standalone mode. Stopping asks you to confirm.</div></div>
+  </section>
+
+  <section class="page" id="p-onyx">
+    <h1>ONYX script</h1><p class="sub">Your current settings as an ONYX program. Run it here to produce the config files, or copy it to run on the command line, where <span class="mono">xrpl.rpc</span> and <span class="mono">net</span> can also call your node.</p>
+    <div class="grid g2">
+      <div class="card"><div class="row sb"><h2>Program</h2><div class="row"><button class="btn sm" id="oGen">Regenerate</button><button class="btn sm" id="oCopy">Copy</button><button class="btn sm pri" id="oRun">Run</button></div></div><textarea id="oSrc" rows="22" spellcheck="false"></textarea></div>
+      <div class="card"><h2>Output</h2><div class="code" id="oOut" style="max-height:300px">Press Run.</div><div style="height:12px"></div><h2>Files it produced</h2><div id="oFiles" class="vlist"></div><div class="code" id="oFile" style="margin-top:8px;max-height:260px;display:none"></div></div>
+    </div>
+  </section>
+
+  </main>
+</div>
+<div class="modal" id="modal"><div class="box"><h3 id="mT"></h3><p id="mP"></p><div class="row" style="justify-content:flex-end"><button class="btn" id="mNo">Cancel</button><button class="btn pri" id="mYes">Confirm</button></div></div></div>
+<div class="modal" id="connModal"><div class="box"><h3>Connect to a node</h3><p>Use the node's JSON-RPC address, for example <span class="mono">http://127.0.0.1:5005</span>. The Mac app makes the request, so no browser limits apply.</p>
+<label class="f"><span>JSON-RPC URL</span><input type="url" id="cUrl" placeholder="http://127.0.0.1:5005"></label>
+<div class="chips" id="cSaved" style="margin-bottom:14px"></div>
+<div class="row" style="justify-content:flex-end"><button class="btn" id="cNo">Cancel</button><button class="btn pri" id="cGo">Connect</button></div><div class="hint" id="cMsg"></div></div></div>
+<div class="toast" id="toast" role="status"></div>

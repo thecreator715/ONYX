@@ -286,3 +286,41 @@ The sandbox reopens on the tab, right-frame tab, caret position, scroll position
 
 ## iPhone / home-screen apps
 Every `gui.app(...)` page is now an installable web app: full-screen standalone mode, an auto-generated icon (first letter of the title on a gradient), safe-area padding for the notch, and 16px inputs so iOS doesn't zoom. Host `index.html` anywhere over https, open it in Safari on the iPhone, tap Share, then Add to Home Screen.
+
+## Node operator tools (v5.0): `xrpl.*` and `net.*`
+For people who run or design XRP Ledger style networks. Pure helpers work everywhere (sandbox, CLI, Mac app); `net` and `xrpl.rpc` need a host that allows the network, which the command line does (`node bin/onyx.js run file.onyx`, uses `curl`). In the browser sandbox they stop with a clear message.
+
+```onyx
+xrpl.drops(1.5)                      // 1500000        xrpl.xrp(2500000) // 2.5       xrpl.fmt(12345678) // "12.345678 XRP"
+xrpl.reserve(10, 2, 5)               // base + owner reserve * owned objects
+xrpl.quorum(7)                       // 6 (80% agreement)       xrpl.fault_tolerance(10) // map: quorum, can_be_offline, note
+xrpl.open_ledger_fee(600, {target: 256, multiplier: 500, base_fee: 10})   // fee in drops when 600 txs are already in the open ledger
+xrpl.fee_curve(1000)                 // [(count, drops), ...] for charts
+xrpl.valid_address("rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh")     // true (checks the base58 checksum)
+xrpl.rpc_body("fee", {})             // '{"method":"fee","params":[{}]}'
+xrpl.parse(json_text)                // JSON text to maps and lists
+let cfg = xrpl.cfg({peer_port: 51235, rpc_port: 5005, ws_port: 6006, node_size: "medium", network_id: 1234,
+                    voting: {reference_fee: 10, account_reserve: 1000000, owner_reserve: 200000},
+                    ips_fixed: ["10.0.0.2 51235"], amendments: [], veto_amendments: []})   // full rippled.cfg as text
+let vl = xrpl.validators_txt(["nHU…", "nHB…"])                // validators.txt as text
+emit("rippled.cfg", cfg)
+// needs network (CLI):
+let fee = xrpl.rpc("http://127.0.0.1:5005", "fee", {})        // calls a node's JSON-RPC, answer is a map
+net.get(url)   net.post(url, body)   net.json(url)
+```
+`xrpl.open_ledger_fee` models rippled's transaction queue escalation (fee level grows with the square of the ledger size once it passes the target); it is a model for planning, not a guarantee. Fee and reserve settings in `[voting]` are your node's vote, in drops: the network adopts values that enough validators vote for, on the next flag ledger.
+
+### Running a node: `node.*` (v5.1)
+Start, watch and stop a `rippled` process from a script. Command line only, and only when you pass `--allow-exec` (or set `ONYX_ALLOW_EXEC=1`), because it runs a program on your machine.
+```onyx
+let url = "http://127.0.0.1:5005"
+emit("rippled.cfg", xrpl.cfg({network_id: 1234, voting: {reference_fee: 10, account_reserve: 1000000, owner_reserve: 200000}}))
+let pid = node.start("onyx-out/rippled.cfg", {standalone: true, bin: "rippled", log: "onyx-out/rippled.log"})   // pid of the detached process
+if node.wait_ready(url, 30) {            // polls server_info once a second
+  let s = node.status(url)               // map: up, state, ledger, peers, uptime, load, build, base_fee, reserve_base, reserve_inc
+  say s.state, s.ledger
+  node.accept(url)                       // close a ledger (standalone nodes)
+}
+node.stop(url)                           // admin RPC "stop"
+```
+`node.status` returns `{up: false, state: "down"}` when nothing answers. Run it as `node bin/onyx.js run file.onyx --allow-exec`. The Ledger Control app (`apps/ledger-control`) is the graphical side of the same tools.

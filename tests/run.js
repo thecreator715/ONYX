@@ -217,4 +217,16 @@ bad('unclosed text block', 'let a = """oops', 'never closed');
   { const J = new Onyx.Interp({ print: s => { out2 += s; } }); var out2 = ''; J.mouse.x = 20; J.mouse.y = 20; J.mouse.hit = true; J.run('let c = ui.button("Go", 10, 10, 100, 40)\nsay c'); chk('button click', out2.trim() === 'true', out2); }
 }
 
+// ── xrpl.* and net.*
+t('xrpl drops and xrp', 'say xrpl.drops(1.5), xrpl.xrp(2500000), xrpl.fmt(12345678)', '1500000 2.5 12.345678 XRP');
+t('xrpl reserve and quorum', 'say xrpl.reserve(10, 2, 5), xrpl.quorum(7), xrpl.quorum(35)', '20 6 28');
+t('xrpl fee escalation', 'say xrpl.open_ledger_fee(100), xrpl.open_ledger_fee(600), xrpl.open_ledger_fee(600, {target: 1000})', '10 108 10');
+t('xrpl address check', 'say xrpl.valid_address("rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"), xrpl.valid_address("rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTX"), xrpl.valid_address("nope")', 'true false false');
+t('xrpl rpc body', 'say xrpl.rpc_body("account_info", {account: "rX", ledger_index: "validated"})', '{"method":"account_info","params":[{"account":"rX","ledger_index":"validated"}]}');
+t('xrpl cfg voting', 'let c = xrpl.cfg({voting: {reference_fee: 10, account_reserve: 1000000, owner_reserve: 200000}, ips_fixed: ["10.0.0.2 51235"]})\nsay c.contains("[voting]\\nreference_fee = 10\\naccount_reserve = 1000000\\nowner_reserve = 200000"), c.contains("[ips_fixed]\\n10.0.0.2 51235"), c.contains("[port_rpc_admin_local]")', 'true true true');
+te('node needs exec permission', 'node.start("x.cfg")', '--allow-exec');
+t('node status of a dead node', 'say node.status("http://127.0.0.1:1").up', 'false');
+t('xrpl validators file', 'say xrpl.validators_txt(["nHa", "nHb"]).contains("[validators]\\nnHa\\nnHb")', 'true');
+te('net refuses in the sandbox', 'net.get("http://localhost:1")', 'network');
+
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

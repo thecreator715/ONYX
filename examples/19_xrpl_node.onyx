@@ -1,0 +1,16 @@
+// Plan a private XRPL network: fees, reserves, quorum and the config files.
+// Runs anywhere. To launch a node: node bin/onyx.js run this.onyx --allow-exec (uncomment the end).
+let fee = 10
+let reserve = xrpl.drops(1)
+let owner = xrpl.drops(0.2)
+say "A transaction costs", xrpl.fmt(fee), "and an account holds", xrpl.fmt(reserve)
+let keys = ["nHUexampleKeyOne", "nHUexampleKeyTwo", "nHUexampleKeyThree", "nHUexampleKeyFour", "nHUexampleKeyFive"]
+say "quorum", xrpl.quorum(5), "of 5, can lose", xrpl.fault_tolerance(5).can_be_offline
+for n in [100, 256, 500, 1000] {
+  say n, "tx in the open ledger pay", xrpl.open_ledger_fee(n, {target: 256, multiplier: 500, base_fee: fee}), "drops"
+}
+emit("rippled.cfg", xrpl.cfg({network_id: 1234, voting: {reference_fee: fee, account_reserve: reserve, owner_reserve: owner}}))
+emit("validators.txt", xrpl.validators_txt(keys))
+// let url = "http://127.0.0.1:5005"
+// node.start("onyx-out/rippled.cfg", {standalone: true})
+// say node.wait_ready(url, 30), node.status(url)

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ledger Control</title>
+<meta name="claude:search" content="Control panel for XRP Ledger (rippled) nodes and private networks. Connect to a node's JSON-RPC, watch ledger, fee, peer and validator health, edit fees, reserves, transaction-queue and voting settings, manage amendments and validator lists, generate rippled.cfg and validators.txt, run raw RPC, and script it all in ONYX. Dark instrument-panel look with a built-in demo node.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions":["full-access"]}</script>
+<style>
+:root{
+  /* instrument panel: deep ink, signal blue for state, amber for money, one world */
+  --bg:#0a0e17;--s1:#0f1625;--s2:#141d31;--s3:#1a2540;--line:#233049;--line2:#2e3d5e;
+  --tx:#e3e9f6;--mu:#8795b3;--dim:#5b6a89;
+  --ac:#5b9dff;--ac2:#9b8cff;--am:#f2b155;--ok:#4fd1a1;--bad:#ff6b81;
+  --fd:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif;--fb:'IBM Plex Sans',system-ui,-apple-system,sans-serif;--fm:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  --r:14px;color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(1200px 600px at 85% -10%,rgba(91,157,255,.10),transparent 60%),radial-gradient(900px 500px at -10% 110%,rgba(155,140,255,.08),transparent 60%),var(--bg);color:var(--tx);font:14px/1.5 var(--fb);overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
